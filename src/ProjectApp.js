@@ -484,9 +484,9 @@ function useIsMobile() {
 
 function Card({ title, value, color, sub, t }) {
   return (
-    <div style={{ background: t.card, borderRadius: 14, padding: "14px 16px", flex: 1, minWidth: 140, boxSizing: "border-box" }}>
+    <div style={{ background: t.card, borderRadius: 18, padding: "14px 16px", flex: 1, minWidth: 140, boxSizing: "border-box", boxShadow: t.bg === "#000000" ? "none" : "0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.04)" }}>
       <div style={{ fontSize: FONT.xs, color: t.sub, fontWeight: 600, marginBottom: 6 }}>{title}</div>
-      <div style={{ fontSize: 20, fontWeight: 700, color: color || t.text }}>{value}</div>
+      <div style={{ fontSize: 20, fontWeight: 700, color: color || t.text, letterSpacing: "-0.02em" }}>{value}</div>
       {sub ? <div style={{ fontSize: 10, color: t.sub, marginTop: 4 }}>{sub}</div> : null}
     </div>
   );
@@ -512,6 +512,28 @@ function MonthHeading({ year, month, t }) {
 }
 
 function MonthStrip({ year, month, setYear, setMonth, t, dark }) {
+  var isMobile = useIsMobile();
+  var rowRef = useRef(null);
+  useEffect(function () {
+    if (!isMobile || !rowRef.current) return;
+    var el = rowRef.current.children[month - 1];
+    if (el) rowRef.current.scrollTo({ left: Math.max(0, el.offsetLeft - 60), behavior: "smooth" });
+  }, [month, isMobile]);
+  if (isMobile) {
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <select value={year} onChange={function (e) { setYear(Number(e.target.value)); }} style={{ padding: "7px 10px", borderRadius: 18, border: "none", background: t.fill, color: t.text, fontWeight: 700, flexShrink: 0, appearance: "none", WebkitAppearance: "none", textAlign: "center" }}>
+          {YEARS.map(function (y) { return <option key={y} value={y}>{y}</option>; })}
+        </select>
+        <div ref={rowRef} className="ui-chips" style={{ display: "flex", gap: 6, overflowX: "auto", flex: 1, minWidth: 0, padding: "2px 0" }}>
+          {MONTHS12.map(function (label, i) {
+            var m = i + 1, active = m === month;
+            return <button key={m} onClick={function () { setMonth(m); }} style={{ flexShrink: 0, padding: "0 14px", height: 34, borderRadius: 17, border: "none", background: active ? COLOR.primary : t.card, color: active ? "#fff" : t.text, fontWeight: active ? 700 : 500, fontSize: FONT.md, cursor: "pointer", boxShadow: active ? "0 4px 12px rgba(181,70,42,0.28)" : "0 1px 2px rgba(0,0,0,0.05)" }}>{label}</button>;
+          })}
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <select value={year} onChange={function (e) { setYear(Number(e.target.value)); }} style={{ padding: "7px 8px", borderRadius: 8, border: "1px solid " + t.ib, background: t.input, color: t.text, fontSize: FONT.base, fontWeight: 600, flexShrink: 0 }}>
@@ -788,7 +810,7 @@ function ProjectsTab({ year, month, setYear, setMonth, allProjects, expenses, re
       {showForm && <ProjectFormModal defaultDate={defaultDateForMonth(year, month)} affiliatedModels={affiliatedModels} paymentInfo={paymentInfo} onChangeInfo={onChangeInfo} onSave={function (p) { onAdd(p); setShowForm(false); }} onClose={function () { setShowForm(false); }} dark={dark} />}
       {editing && <ProjectFormModal existing={editing} affiliatedModels={affiliatedModels} paymentInfo={paymentInfo} onChangeInfo={onChangeInfo} onSave={function (p) { onUpdate(p); setEditing(null); }} onClose={function () { setEditing(null); }} dark={dark} />}
       {deleteId && (
-        <div className="ui-scrim" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.32)", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+        <div className="ui-scrim ui-center" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.32)", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div style={{ background: t.card, borderRadius: RADIUS.lg, padding: 24, width: "100%", maxWidth: 320, textAlign: "center" }}>
             <div style={{ fontSize: 34, marginBottom: 10 }}>⚠️</div>
             <h3 style={{ color: t.text, fontWeight: 700, marginBottom: 8 }}>촬영 정산 삭제</h3>
@@ -829,7 +851,7 @@ function ProjectsTab({ year, month, setYear, setMonth, allProjects, expenses, re
         var weekdayLabel = dObj ? WEEKDAYS_KR[dObj.getDay()] : "";
         var weekdayColor = dObj ? (dObj.getDay() === 0 ? "#D92D20" : (dObj.getDay() === 6 ? "#B5462A" : t.sub)) : t.sub;
         return (
-          <div key={p.id} style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 10 : 14, background: t.card, border: "1.5px solid " + (p.depositStatus === "입금" ? "#248A3D" : t.border), borderRadius: 12, padding: 14, marginBottom: 10 }}>
+          <div key={p.id} style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 10 : 14, background: t.card, border: "1.5px solid " + (p.depositStatus === "입금" ? "#248A3D" : t.border), borderRadius: isMobile ? 20 : 12, padding: isMobile ? 16 : 14, marginBottom: isMobile ? 12 : 10 }}>
             <div style={isMobile ? { display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", paddingBottom: 8, borderBottom: "1px solid " + t.border } : { flexShrink: 0, width: 62, textAlign: "center", paddingRight: 14, borderRight: "1px solid " + t.border, display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <div style={{ fontSize: FONT.xs, fontWeight: 600, color: weekdayColor }}>{p.date ? p.date.slice(0, 7).replace("-", ".") : ""}</div>
               <div style={{ fontSize: 30, fontWeight: 700, color: t.text, lineHeight: 1.1 }}>{dayNum}</div>
@@ -1436,7 +1458,7 @@ function CalendarDetailModal({ project, paymentInfo, onChangeInfo, affiliatedMod
   }
   if (confirmDelete) {
     return (
-      <div className="ui-scrim" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.32)", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div className="ui-scrim ui-center" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.32)", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
         <div style={{ background: t.card, borderRadius: RADIUS.lg, padding: 24, width: "100%", maxWidth: 320, textAlign: "center" }}>
           <div style={{ fontSize: 34, marginBottom: 10 }}>⚠️</div>
           <h3 style={{ color: t.text, fontWeight: 700, marginBottom: 8 }}>촬영 정산 삭제</h3>
@@ -1659,18 +1681,18 @@ function CalendarTab({ year, month, setYear, setMonth, allProjects, paymentInfo,
           var weekday = idx % 7;
           var isToday = dateStr === todayStr;
           return (
-            <div key={idx} style={{ display: "flex", gap: 10, background: t.card, borderRadius: 14, padding: 10, border: isToday ? "2px solid #B5462A" : "none" }}>
+            <div key={idx} style={{ display: "flex", gap: 12, background: t.card, borderRadius: 20, padding: "12px 12px 12px 8px", boxShadow: isToday ? "inset 0 0 0 2px #B5462A" : (dark ? "none" : "0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.04)") }}>
               <div style={{ width: 44, flexShrink: 0, textAlign: "center", paddingTop: 2 }}>
                 <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1, color: weekday === 0 ? "#D92D20" : (weekday === 6 ? "#B5462A" : t.text) }}>{d}</div>
                 <div style={{ fontSize: FONT.xs, color: t.sub, fontWeight: 600 }}>{WEEKDAYS_KR[weekday]}</div>
-                <button onClick={function () { setAddingDate(dateStr); }} title="촬영 등록" style={{ marginTop: 6, width: 26, height: 26, borderRadius: 7, border: "1px solid " + t.border, background: "transparent", color: t.sub, fontSize: FONT.base, fontWeight: 700, padding: 0, cursor: "pointer" }}>+</button>
+                <button onClick={function () { setAddingDate(dateStr); }} title="촬영 등록" aria-label="이 날짜에 촬영 등록" style={{ marginTop: 8, width: 30, height: 30, minHeight: 30, borderRadius: 15, border: "none", background: t.fill, color: t.sub, fontSize: 18, fontWeight: 500, lineHeight: "30px", padding: 0, cursor: "pointer" }}>+</button>
               </div>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
                 {dayProjects.map(function (p) {
                   var names = (p.models || []).map(function (m) { return m.name; }).filter(Boolean).join(", ");
                   var isPaid = p.depositStatus === "입금";
                   return (
-                    <button key={p.id} onClick={function () { setSelected(p); }} style={{ textAlign: "left", position: "relative", background: isPaid ? (dark ? "#14281B" : "#F0F8F2") : (dark ? "#3A1F17" : "#FBEDE8"), border: "1px solid " + (isPaid ? "#248A3D" : (dark ? "#8E3520" : "#F0CFC4")), borderRadius: 9, padding: "9px 44px 9px 11px", cursor: "pointer", width: "100%", boxSizing: "border-box" }}>
+                    <button key={p.id} onClick={function () { setSelected(p); }} style={{ textAlign: "left", position: "relative", background: isPaid ? (dark ? "#14281B" : "#EEF7F0") : (dark ? "#3A1F17" : "#FBF0EC"), border: "none", borderRadius: 14, padding: "11px 46px 11px 13px", cursor: "pointer", width: "100%", boxSizing: "border-box" }}>
                       <span onClick={function (ev) { ev.stopPropagation(); toggleDeposit(p); }} title={isPaid ? "입금완료" : "미입금"}
                         style={{ position: "absolute", top: "50%", right: 8, transform: "translateY(-50%)", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                         <span style={{ width: 16, height: 16, borderRadius: "50%", background: isPaid ? "#248A3D" : "transparent", border: "1.5px solid " + (isPaid ? "#248A3D" : t.sub) }} />
@@ -1968,7 +1990,7 @@ export default function ProjectApp({ currentUser, onLogout }) {
   return (
     <AppShell dark={dark} isMobile={isMobile} nav={NavContent}
       mobileNavOpen={mobileNavOpen} setMobileNavOpen={setMobileNavOpen}
-      title="촬영 프로젝트 관리 시스템" subtitle="MoMo Agency · 촬영 정산 · 회사 손익 관리"
+      title="촬영 프로젝트 관리 시스템" shortTitle="촬영관리" subtitle="MoMo Agency · 촬영 정산 · 회사 손익 관리"
       switchHref="#settlement" switchLabel="모델 정산관리 →" switchShort="정산 →"
       undo={undo} redo={redo} canUndo={canUndo} canRedo={canRedo}
       onSave={handleSave} saveStatus={saveStatus} unsaved={unsaved}

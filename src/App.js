@@ -2136,7 +2136,7 @@ export default function App({ currentUser, onLogout }) {
       {showModelForm && <ModelFormModal onSave={handleAddModel} onClose={function(){ setShowModelForm(false); }} dark={dark} />}
       {editingModel && <ModelFormModal existing={modelMeta[editingModel]} onSave={handleEditModel} onClose={function(){ setEditingModel(null); }} dark={dark} />}
       {deleteConfirm && (
-        <div className="ui-scrim" style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.32)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
+        <div className="ui-scrim ui-center" style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.32)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
           <div style={{ background:t.card, borderRadius: 18, padding:"26px 22px 20px", width:"100%", maxWidth:320, textAlign:"center" }}>
             <div style={{ fontSize:34, marginBottom:8 }}>⚠️</div>
             <h3 style={{ color:t.text, fontWeight:700, fontSize: FONT.lg, margin:"0 0 6px" }}>{deleteConfirm} 삭제</h3>
@@ -2156,7 +2156,7 @@ export default function App({ currentUser, onLogout }) {
   return (
     <AppShell dark={dark} isMobile={isMobile} overlays={overlays} nav={NavContent}
       mobileNavOpen={mobileNavOpen} setMobileNavOpen={setMobileNavOpen}
-      title="모델 정산관리 시스템" subtitle="MoMo Agency · 2026 소속모델 정산관리"
+      title="모델 정산관리 시스템" shortTitle="정산관리" subtitle="MoMo Agency · 2026 소속모델 정산관리"
       switchHref="#projects" switchLabel="촬영 프로젝트 관리 →" switchShort="프로젝트 →"
       undo={undo} redo={redo} canUndo={canUndo} canRedo={canRedo}
       onSave={handleSave} saveStatus={saveStatus} unsaved={unsaved}
