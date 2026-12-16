@@ -472,9 +472,19 @@ function inputStyle(t) {
   return { width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid " + t.ib, background: t.input, color: t.text, fontSize: FONT.base, boxSizing: "border-box" };
 }
 
+function useIsMobile() {
+  var [m, setM] = useState(window.innerWidth < 768);
+  useEffect(function () {
+    var h = function () { setM(window.innerWidth < 768); };
+    window.addEventListener("resize", h);
+    return function () { window.removeEventListener("resize", h); };
+  }, []);
+  return m;
+}
+
 function Card({ title, value, color, sub, t }) {
   return (
-    <div style={{ background: t.card, borderRadius: 14, padding: "16px 18px", flex: 1, minWidth: 150 }}>
+    <div style={{ background: t.card, borderRadius: 14, padding: "14px 16px", flex: 1, minWidth: 140, boxSizing: "border-box" }}>
       <div style={{ fontSize: FONT.xs, color: t.sub, fontWeight: 600, marginBottom: 6 }}>{title}</div>
       <div style={{ fontSize: 20, fontWeight: 700, color: color || t.text }}>{value}</div>
       {sub ? <div style={{ fontSize: 10, color: t.sub, marginTop: 4 }}>{sub}</div> : null}
@@ -761,6 +771,7 @@ function ProjectFormModal({ existing, defaultDate, affiliatedModels, paymentInfo
 
 // ── 촬영 정산내역 탭 ──────────────────────────────────────────────────────
 function ProjectsTab({ year, month, setYear, setMonth, allProjects, expenses, recurringExpenses, affiliatedModels, paymentInfo, onChangeInfo, onAdd, onUpdate, onRemove, onLinkIds, dark }) {
+  var isMobile = useIsMobile();
   var [showSyncCheck, setShowSyncCheck] = useState(false);
   var t = T(dark);
   var mKey = monthKey(year, month);
@@ -818,8 +829,8 @@ function ProjectsTab({ year, month, setYear, setMonth, allProjects, expenses, re
         var weekdayLabel = dObj ? WEEKDAYS_KR[dObj.getDay()] : "";
         var weekdayColor = dObj ? (dObj.getDay() === 0 ? "#D92D20" : (dObj.getDay() === 6 ? "#B5462A" : t.sub)) : t.sub;
         return (
-          <div key={p.id} style={{ display: "flex", gap: 14, background: t.card, border: "1.5px solid " + (p.depositStatus === "입금" ? "#248A3D" : t.border), borderRadius: 12, padding: 14, marginBottom: 10 }}>
-            <div style={{ flexShrink: 0, width: 62, textAlign: "center", paddingRight: 14, borderRight: "1px solid " + t.border, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <div key={p.id} style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 10 : 14, background: t.card, border: "1.5px solid " + (p.depositStatus === "입금" ? "#248A3D" : t.border), borderRadius: 12, padding: 14, marginBottom: 10 }}>
+            <div style={isMobile ? { display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", paddingBottom: 8, borderBottom: "1px solid " + t.border } : { flexShrink: 0, width: 62, textAlign: "center", paddingRight: 14, borderRight: "1px solid " + t.border, display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <div style={{ fontSize: FONT.xs, fontWeight: 600, color: weekdayColor }}>{p.date ? p.date.slice(0, 7).replace("-", ".") : ""}</div>
               <div style={{ fontSize: 30, fontWeight: 700, color: t.text, lineHeight: 1.1 }}>{dayNum}</div>
               <div style={{ fontSize: FONT.xs, fontWeight: 600, color: weekdayColor }}>{weekdayLabel ? weekdayLabel + "요일" : "날짜 미정"}</div>
@@ -1525,6 +1536,7 @@ function CalendarTab({ year, month, setYear, setMonth, allProjects, paymentInfo,
   var [selected, setSelected] = useState(null);
   var [addingDate, setAddingDate] = useState(null);
   var [search, setSearch] = useState("");
+  var isMobile = useIsMobile();
   var cells = buildCalendarGrid(year, month);
   var todayStr = NOW.getFullYear() + "-" + pad2(NOW.getMonth() + 1) + "-" + pad2(NOW.getDate());
 
@@ -1591,7 +1603,7 @@ function CalendarTab({ year, month, setYear, setMonth, allProjects, paymentInfo,
       <div style={{ marginBottom: 14 }}>
         <MonthStrip year={year} month={month} setYear={setYear} setMonth={setMonth} t={t} dark={dark} />
       </div>
-      <div style={{ fontSize: FONT.sm, color: t.sub, marginBottom: 12 }}>촬영 카드를 클릭하면 모델별 지급 정보(주민등록번호, 공제방식, 계좌, 입금여부)를 바로 등록·수정할 수 있고, 모델 지급 관리 탭에도 동일하게 반영됩니다. 카드의 동그라미를 누르면 입금완료 상태를 바로 전환할 수 있습니다.</div>
+      <div style={{ fontSize: FONT.sm, color: t.sub, marginBottom: 12, display: isMobile ? "none" : "block" }}>촬영 카드를 클릭하면 모델별 지급 정보(주민등록번호, 공제방식, 계좌, 입금여부)를 바로 등록·수정할 수 있고, 모델 지급 관리 탭에도 동일하게 반영됩니다. 카드의 동그라미를 누르면 입금완료 상태를 바로 전환할 수 있습니다.</div>
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
         <Card title="총 섭외비용" value={fmt(monthTotalCost)} color="#B5462A" t={t} />
@@ -1634,6 +1646,48 @@ function CalendarTab({ year, month, setYear, setMonth, allProjects, paymentInfo,
             })}
           </div>
         </div>
+      ) : isMobile ? (
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {cells.filter(function (d) { return d !== null && (projectsByDate[year + "-" + pad2(month) + "-" + pad2(d)] || []).length; }).length === 0 && (
+          <div style={{ background: t.card, borderRadius: 14, padding: "28px 16px", textAlign: "center", fontSize: FONT.sm, color: t.sub }}>이번 달 촬영이 없습니다. 위의 "+ 촬영 등록"으로 추가하세요.</div>
+        )}
+        {cells.map(function (d, idx) {
+          if (d === null) return null;
+          var dateStr = year + "-" + pad2(month) + "-" + pad2(d);
+          var dayProjects = projectsByDate[dateStr] || [];
+          if (!dayProjects.length) return null;
+          var weekday = idx % 7;
+          var isToday = dateStr === todayStr;
+          return (
+            <div key={idx} style={{ display: "flex", gap: 10, background: t.card, borderRadius: 14, padding: 10, border: isToday ? "2px solid #B5462A" : "none" }}>
+              <div style={{ width: 44, flexShrink: 0, textAlign: "center", paddingTop: 2 }}>
+                <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1, color: weekday === 0 ? "#D92D20" : (weekday === 6 ? "#B5462A" : t.text) }}>{d}</div>
+                <div style={{ fontSize: FONT.xs, color: t.sub, fontWeight: 600 }}>{WEEKDAYS_KR[weekday]}</div>
+                <button onClick={function () { setAddingDate(dateStr); }} title="촬영 등록" style={{ marginTop: 6, width: 26, height: 26, borderRadius: 7, border: "1px solid " + t.border, background: "transparent", color: t.sub, fontSize: FONT.base, fontWeight: 700, padding: 0, cursor: "pointer" }}>+</button>
+              </div>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+                {dayProjects.map(function (p) {
+                  var names = (p.models || []).map(function (m) { return m.name; }).filter(Boolean).join(", ");
+                  var isPaid = p.depositStatus === "입금";
+                  return (
+                    <button key={p.id} onClick={function () { setSelected(p); }} style={{ textAlign: "left", position: "relative", background: isPaid ? (dark ? "#14281B" : "#F0F8F2") : (dark ? "#3A1F17" : "#FBEDE8"), border: "1px solid " + (isPaid ? "#248A3D" : (dark ? "#8E3520" : "#F0CFC4")), borderRadius: 9, padding: "9px 44px 9px 11px", cursor: "pointer", width: "100%", boxSizing: "border-box" }}>
+                      <span onClick={function (ev) { ev.stopPropagation(); toggleDeposit(p); }} title={isPaid ? "입금완료" : "미입금"}
+                        style={{ position: "absolute", top: "50%", right: 8, transform: "translateY(-50%)", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                        <span style={{ width: 16, height: 16, borderRadius: "50%", background: isPaid ? "#248A3D" : "transparent", border: "1.5px solid " + (isPaid ? "#248A3D" : t.sub) }} />
+                      </span>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
+                        <span style={{ fontSize: FONT.base, fontWeight: 700, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.brand}{p.note ? " 📝" : ""}</span>
+                        <span style={{ fontSize: FONT.sm, fontWeight: 700, color: "#B5462A", flexShrink: 0 }}>{fmt(p.totalCost)}</span>
+                      </div>
+                      <div style={{ fontSize: FONT.xs, color: t.sub, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{names}{p.time ? " · " + p.time : ""}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
       ) : (
       <div style={{ background: t.card, borderRadius: 14, padding: 14, overflowX: "auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6, minWidth: 700, width: "100%" }}>
